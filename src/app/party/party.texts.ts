@@ -15,7 +15,7 @@ export type HelpKey = 'salad' | 'main' | 'dessert' | 'drinks' | 'setup' | 'clean
 export const HELP_KEYS: HelpKey[] = ['salad', 'main', 'dessert', 'drinks', 'setup', 'cleanup'];
 
 /** Photo timeline, oldest first. */
-export const MEMORY_PHOTOS = ['baby', 'tricycle', 'doll', 'schoolbag', 'crown', 'teen'];
+export const MEMORY_PHOTOS = ['baby', 'tricycle', 'doll-color', 'doll', 'schoolbag', 'crown', 'teen'];
 
 /** Party start, used for the countdown. */
 export const PARTY_START = new Date(2026, 11, 26, 17, 0);
