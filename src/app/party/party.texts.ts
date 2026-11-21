@@ -63,7 +63,7 @@ const HE = {
   helpHint: 'אפשר לבחור כמה',
   help: {
     salad: 'סלט',
-    main: 'מנה חמה',
+    main: 'מנה עיקרית',
     dessert: 'עוגה או קינוח',
     drinks: 'שתייה',
     setup: 'עזרה בהכנות ובסידור',
@@ -173,7 +173,7 @@ const EN: PartyTexts = {
   helpHint: 'Choose as many as you like',
   help: {
     salad: 'A salad',
-    main: 'A warm dish',
+    main: 'A main course',
     dessert: 'Cake or dessert',
     drinks: 'Drinks',
     setup: 'Help with preparations and setup',
@@ -281,7 +281,7 @@ const DE: PartyTexts = {
   helpHint: 'Mehrere Antworten möglich',
   help: {
     salad: 'Einen Salat',
-    main: 'Ein warmes Gericht',
+    main: 'Ein Hauptgericht',
     dessert: 'Kuchen oder Dessert',
     drinks: 'Getränke',
     setup: 'Hilfe bei Vorbereitung und Aufbau',
