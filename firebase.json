@@ -6,6 +6,12 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "headers": [
+      { "source": "/etti50", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+      { "source": "/etti50/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+      { "source": "/ettisparty", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+      { "source": "/assets/images/etti50/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+    ],
     "rewrites": [
       {
         "source": "**",

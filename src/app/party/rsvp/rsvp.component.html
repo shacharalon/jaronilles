@@ -13,12 +13,35 @@
       </button>
     </div>
 
-    <!-- Invitation -->
+    <!-- Hero: polaroids around a golden 50 -->
     <header class="hero">
+      <div class="hero-collage" aria-hidden="true">
+        <figure class="polaroid p-left"><img src="assets/images/etti50/baby.jpg" alt="" /></figure>
+        <figure class="polaroid p-right"><img src="assets/images/etti50/crown.jpg" alt="" /></figure>
+        <figure class="polaroid p-center"><img src="assets/images/etti50/teen.jpg" alt="" /></figure>
+        <div class="big-50">50</div>
+      </div>
       <p class="kicker">{{ t.kicker }}</p>
-      <div class="big-50" aria-hidden="true">50</div>
       <h1 class="hero-title">🥂 {{ t.heroTitle }} 🎉</h1>
       <p class="intro">{{ t.intro }}</p>
+
+      <div class="countdown" *ngIf="!countdown.started; else today">
+        <div class="cd-box">
+          <span class="cd-num">{{ countdown.days }}</span><span class="cd-unit">{{ t.countdownDays }}</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num">{{ countdown.hours }}</span><span class="cd-unit">{{ t.countdownHours }}</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num">{{ countdown.minutes }}</span><span class="cd-unit">{{ t.countdownMinutes }}</span>
+        </div>
+        <div class="cd-caption">{{ t.countdownTitle }}</div>
+      </div>
+      <ng-template #today><p class="cd-today">{{ t.countdownToday }}</p></ng-template>
+
+      <button type="button" class="btn-party cta" (click)="scrollToRsvp()">
+        <i class="fa-solid fa-envelope-open-text"></i> {{ t.cta }}
+      </button>
     </header>
 
     <section class="dates">
@@ -36,6 +59,20 @@
           <div class="date-text">{{ t.friText }}</div>
         </div>
       </div>
+    </section>
+
+    <!-- Photo timeline -->
+    <section class="memories">
+      <h2 class="section-heading">
+        <span class="ornament">✦</span> {{ t.memoriesTitle }} <span class="ornament">✦</span>
+      </h2>
+      <div class="memory-strip">
+        <figure *ngFor="let p of photos; let i = index" class="polaroid memory" [class.tilt-l]="i % 2 === 0">
+          <img [src]="'assets/images/etti50/' + p + '.jpg'" [alt]="t.captions[i]" loading="lazy" />
+          <figcaption>{{ t.captions[i] }}</figcaption>
+        </figure>
+      </div>
+      <p class="muted small center swipe-hint">{{ t.memoriesHint }}</p>
     </section>
 
     <section class="gifts">

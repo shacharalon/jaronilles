@@ -14,6 +14,12 @@ export type HelpKey = 'salad' | 'main' | 'dessert' | 'drinks' | 'setup' | 'clean
 
 export const HELP_KEYS: HelpKey[] = ['salad', 'main', 'dessert', 'drinks', 'setup', 'cleanup'];
 
+/** Photo timeline, oldest first. Captions are in the texts (memories.captions, same order). */
+export const MEMORY_PHOTOS = ['baby', 'tricycle', 'doll', 'schoolbag', 'crown', 'teen'];
+
+/** Party start, used for the countdown. */
+export const PARTY_START = new Date(2026, 11, 26, 17, 0);
+
 const HE = {
   dir: 'rtl' as 'rtl' | 'ltr',
   pageTitle: 'אתי חוגגת 50 🎉',
@@ -30,6 +36,15 @@ const HE = {
     'המתנה הכי טובה מבחינתי היא שתגיעו, תשמחו איתי, ואם תוכלו לעזור קצת בהכנות ובהרמת האירוע – זה יהיה שווה לי הרבה יותר מכל מתנה.',
   showInvitation: 'להזמנה המקורית',
   hideInvitation: 'להסתיר את ההזמנה',
+  cta: 'לאישור הגעה',
+  countdownDays: 'ימים',
+  countdownHours: 'שעות',
+  countdownMinutes: 'דקות',
+  countdownTitle: 'עד המסיבה',
+  countdownToday: 'היום חוגגים! 🎉',
+  memoriesTitle: '50 שנים של זיכרונות',
+  memoriesHint: 'החליקו לצפייה ←',
+  captions: ['ההתחלה', 'הרכיבה הראשונה', 'עם הבובה האהובה', 'יוצאת לדרך', 'מלכה כבר אז 👑', 'ועוד מעט 50…'],
 
   formTitle: 'אישור הגעה',
   privacy: 'התשובה שלך נראית רק לך ולאתי. אין צורך בהרשמה.',
@@ -132,6 +147,15 @@ const EN: PartyTexts = {
     'The best gift for me is that you come and celebrate with me. And if you can help a little with the preparations and the setup, that means more to me than any present.',
   showInvitation: 'Show the original invitation',
   hideInvitation: 'Hide the invitation',
+  cta: 'RSVP now',
+  countdownDays: 'days',
+  countdownHours: 'hours',
+  countdownMinutes: 'minutes',
+  countdownTitle: 'until the party',
+  countdownToday: "Today's the day! 🎉",
+  memoriesTitle: '50 years of memories',
+  memoriesHint: 'Swipe to see more →',
+  captions: ['Where it all began', 'The first ride', 'With her favourite doll', 'Off she goes', 'A queen even then 👑', '…and soon 50'],
 
   formTitle: 'RSVP',
   privacy: 'Only you and Etti can see your answer. No registration needed.',
@@ -232,6 +256,15 @@ const DE: PartyTexts = {
     'Das schönste Geschenk ist, dass ihr kommt und mit mir feiert. Und wenn ihr ein bisschen bei den Vorbereitungen und beim Aufbau helfen könnt, bedeutet mir das mehr als jedes Geschenk.',
   showInvitation: 'Original-Einladung anzeigen',
   hideInvitation: 'Einladung ausblenden',
+  cta: 'Jetzt zusagen',
+  countdownDays: 'Tage',
+  countdownHours: 'Stunden',
+  countdownMinutes: 'Minuten',
+  countdownTitle: 'bis zur Party',
+  countdownToday: 'Heute wird gefeiert! 🎉',
+  memoriesTitle: '50 Jahre Erinnerungen',
+  memoriesHint: 'Wischen für mehr →',
+  captions: ['Wo alles begann', 'Die erste Fahrt', 'Mit der Lieblingspuppe', 'Auf geht’s', 'Schon damals eine Königin 👑', '…und bald 50'],
 
   formTitle: 'Zusage',
   privacy: 'Nur du und Etti sehen deine Antwort. Keine Registrierung nötig.',

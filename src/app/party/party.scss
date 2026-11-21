@@ -14,6 +14,7 @@ $error: #b3261e;
 .party {
   min-height: 100vh;
   padding: 1rem 1rem 3rem;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at 15% 0%, rgba(232, 211, 166, 0.55), transparent 45%),
     radial-gradient(circle at 90% 100%, rgba(232, 211, 166, 0.45), transparent 40%),
@@ -85,28 +86,227 @@ $error: #b3261e;
 // ---- invitation ------------------------------------------------------------
 
 .hero {
-  padding: 1.5rem 0 0.5rem;
+  padding: 0.5rem 0;
   text-align: center;
 }
 
 .kicker {
-  margin: 0;
+  margin: 0.75rem 0 0;
   color: $gold;
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 
+// polaroid photo frame (hero + timeline)
+.polaroid {
+  margin: 0;
+  padding: 0.45rem 0.45rem 0;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 10px 25px rgba(59, 42, 34, 0.25), 0 2px 5px rgba(59, 42, 34, 0.15);
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  figcaption {
+    padding: 0.55rem 0.25rem 0.7rem;
+    font-family: 'Frank Ruhl Libre', Georgia, serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: $burgundy;
+    text-align: center;
+  }
+}
+
+.hero-collage {
+  position: relative;
+  height: clamp(250px, 72vw, 330px);
+  margin: 0.5rem auto 0.25rem;
+  max-width: 460px;
+
+  .polaroid {
+    position: absolute;
+    width: 36%;
+    padding-bottom: 1.6rem;
+    animation: drop-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1.1) both;
+  }
+
+  .p-left {
+    top: 8%;
+    left: 2%;
+    transform: rotate(-9deg);
+    animation-delay: 0.05s;
+  }
+
+  .p-right {
+    top: 4%;
+    right: 2%;
+    transform: rotate(8deg);
+    animation-delay: 0.2s;
+  }
+
+  .p-center {
+    top: 0;
+    left: 32%;
+    width: 36%;
+    transform: rotate(-1.5deg);
+    z-index: 1;
+    animation-delay: 0.35s;
+  }
+
+  .big-50 {
+    position: absolute;
+    bottom: -0.4rem;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-collage .polaroid {
+    animation: none;
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 .big-50 {
   font-family: 'Frank Ruhl Libre', Georgia, serif;
-  font-size: clamp(6rem, 30vw, 9rem);
+  font-size: clamp(5.5rem, 26vw, 8rem);
   font-weight: 700;
   line-height: 1;
-  background: linear-gradient(160deg, #f1d58f 0%, $gold 45%, #8a6424 100%);
+  background: linear-gradient(160deg, #f6e2a8 0%, $gold 45%, #7d5a1e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 4px rgba(110, 31, 51, 0.15));
+  filter: drop-shadow(0 4px 6px rgba(77, 20, 36, 0.35));
+}
+
+.countdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.25rem;
+}
+
+.cd-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.6rem;
+  padding: 0.5rem 0.6rem 0.4rem;
+  border: 1px solid $gold-light;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.cd-num {
+  font-family: 'Frank Ruhl Libre', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: $burgundy;
+}
+
+.cd-unit {
+  font-size: 0.8rem;
+  color: $muted;
+}
+
+.cd-caption {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+  color: $muted;
+}
+
+.cd-today {
+  margin: 1rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: $burgundy;
+}
+
+.cta {
+  margin-top: 1rem;
+}
+
+.section-heading {
+  margin: 0 0 1rem;
+  font-family: 'Frank Ruhl Libre', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: $burgundy;
+  text-align: center;
+
+  .ornament {
+    color: $gold;
+    font-size: 1rem;
+    vertical-align: middle;
+  }
+}
+
+.memories {
+  margin: 2rem 0 1.5rem;
+}
+
+.memory-strip {
+  display: flex;
+  gap: 1rem;
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .memory {
+    flex: 0 0 62%;
+    max-width: 230px;
+    scroll-snap-align: center;
+    transform: rotate(1.5deg);
+
+    &.tilt-l {
+      transform: rotate(-1.5deg);
+    }
+  }
+}
+
+@media (min-width: 700px) {
+  .memory-strip {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0;
+    overflow: visible;
+
+    .memory {
+      flex: 0 0 30%;
+    }
+  }
+
+  .swipe-hint {
+    display: none;
+  }
 }
 
 .hero-title {

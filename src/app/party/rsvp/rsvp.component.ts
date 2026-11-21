@@ -1,7 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Coming, PartyService, RsvpData } from '../party.service';
-import { HELP_KEYS, HelpKey, PARTY_LANGS, PARTY_TEXTS, PartyLang, PartyTexts } from '../party.texts';
+import {
+  HELP_KEYS,
+  HelpKey,
+  MEMORY_PHOTOS,
+  PARTY_LANGS,
+  PARTY_START,
+  PARTY_TEXTS,
+  PartyLang,
+  PartyTexts
+} from '../party.texts';
 
 type View = 'loading' | 'form' | 'done' | 'loadError';
 
@@ -9,10 +19,14 @@ type View = 'loading' | 'form' | 'done' | 'loadError';
   selector: 'app-rsvp',
   templateUrl: './rsvp.component.html'
 })
-export class RsvpComponent implements OnInit {
+export class RsvpComponent implements OnInit, OnDestroy {
   readonly langs = PARTY_LANGS;
   readonly helpKeys = HELP_KEYS;
+  readonly photos = MEMORY_PHOTOS;
   readonly comingOptions: Coming[] = ['yes', 'maybe', 'no'];
+
+  countdown = { days: 0, hours: 0, minutes: 0, started: false };
+  private timer?: ReturnType<typeof setInterval>;
 
   lang: PartyLang;
   view: View = 'loading';
@@ -29,9 +43,34 @@ export class RsvpComponent implements OnInit {
   saveError = false;
   copied = false;
 
-  constructor(private party: PartyService, private route: ActivatedRoute, private router: Router) {
+  constructor(
+    private party: PartyService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private meta: Meta
+  ) {
     this.lang = party.initialLang();
     this.model = this.emptyModel();
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.timer);
+    this.meta.removeTag('name="robots"');
+  }
+
+  scrollToRsvp() {
+    document.getElementById('rsvp')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  private tick() {
+    const ms = PARTY_START.getTime() - Date.now();
+    const minutes = Math.max(0, Math.floor(ms / 60000));
+    this.countdown = {
+      days: Math.floor(minutes / 1440),
+      hours: Math.floor((minutes % 1440) / 60),
+      minutes: minutes % 60,
+      started: ms <= 0
+    };
   }
 
   get t(): PartyTexts {
@@ -52,6 +91,10 @@ export class RsvpComponent implements OnInit {
 
   async ngOnInit() {
     this.applyLang();
+    // unlisted page: keep it out of search engines
+    this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    this.tick();
+    this.timer = setInterval(() => this.tick(), 30000);
 
     const fromLink = this.route.snapshot.queryParamMap.get('id');
     if (fromLink && /^[A-Za-z0-9]{20,40}$/.test(fromLink)) {
