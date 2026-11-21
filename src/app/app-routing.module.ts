@@ -22,6 +22,9 @@ const routes: Routes = [
   { path: 'history', component: HistoryComponent },
   { path: 'hobbies', component: HobbiesComponent },
   { path: 'next-hike', component: NextHikeComponent },
+  // Etti's 50th birthday RSVP: own look, no site navbar (see AppComponent)
+  { path: 'etti50', loadChildren: () => import('./party/party.module').then(m => m.PartyModule) },
+  { path: 'ettisparty', redirectTo: 'etti50' },
   { path: '**', redirectTo: '' }
 ];
 

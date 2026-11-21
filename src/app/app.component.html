@@ -1,4 +1,8 @@
-<app-navbar></app-navbar>
-<div class="container mt-4">
-  <router-outlet></router-outlet>
-</div>
+<router-outlet *ngIf="standalonePage; else sitePage"></router-outlet>
+
+<ng-template #sitePage>
+  <app-navbar></app-navbar>
+  <div class="container mt-4">
+    <router-outlet></router-outlet>
+  </div>
+</ng-template>

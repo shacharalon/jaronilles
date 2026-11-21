@@ -1,0 +1,278 @@
+<div class="party" [attr.dir]="t.dir" [attr.lang]="lang">
+  <div class="party-inner">
+    <div class="lang-bar" role="group" aria-label="Language">
+      <button
+        *ngFor="let l of langs"
+        type="button"
+        class="lang-chip"
+        [class.active]="lang === l.code"
+        [attr.aria-pressed]="lang === l.code"
+        (click)="setLang(l.code)"
+      >
+        {{ l.label }}
+      </button>
+    </div>
+
+    <!-- Invitation -->
+    <header class="hero">
+      <p class="kicker">{{ t.kicker }}</p>
+      <div class="big-50" aria-hidden="true">50</div>
+      <h1 class="hero-title">🥂 {{ t.heroTitle }} 🎉</h1>
+      <p class="intro">{{ t.intro }}</p>
+    </header>
+
+    <section class="dates">
+      <div class="date-card main">
+        <i class="fa-solid fa-champagne-glasses"></i>
+        <div>
+          <div class="date-label">{{ t.satLabel }}</div>
+          <div class="date-text">{{ t.satText }}</div>
+        </div>
+      </div>
+      <div class="date-card">
+        <i class="fa-solid fa-wine-glass"></i>
+        <div>
+          <div class="date-label">{{ t.friLabel }}</div>
+          <div class="date-text">{{ t.friText }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gifts">
+      <h2><i class="fa-solid fa-heart"></i> {{ t.giftsTitle }}</h2>
+      <p>{{ t.giftsText }}</p>
+    </section>
+
+    <div class="invitation-toggle">
+      <button type="button" class="link-btn" (click)="showInvitation = !showInvitation">
+        <i class="fa-regular fa-image"></i>
+        {{ showInvitation ? t.hideInvitation : t.showInvitation }}
+      </button>
+      <img
+        *ngIf="showInvitation"
+        class="invitation-img"
+        src="assets/images/etti50/invitation.jpg"
+        alt="{{ t.heroTitle }}"
+        loading="lazy"
+      />
+    </div>
+
+    <!-- RSVP -->
+    <section class="rsvp-card" id="rsvp">
+      <ng-container [ngSwitch]="view">
+        <p *ngSwitchCase="'loading'" class="muted center">{{ t.loading }}</p>
+
+        <p *ngSwitchCase="'loadError'" class="error center">{{ t.errLoad }}</p>
+
+        <!-- Saved answer -->
+        <div *ngSwitchCase="'done'">
+          <ng-container *ngIf="saved">
+            <p class="thanks">{{ thanks(saved) }}</p>
+            <h2 class="card-title">{{ t.yourAnswer }}</h2>
+            <dl class="summary">
+              <div>
+                <dt>{{ t.firstName }} / {{ t.lastName }}</dt>
+                <dd>{{ saved.firstName }} {{ saved.lastName }}</dd>
+              </div>
+              <div>
+                <dt>{{ t.summarySat }}</dt>
+                <dd>
+                  {{ comingLabel(saved.saturday) }}
+                  <span *ngIf="saved.saturday !== 'no'">({{ saved.saturdayCount }} {{ t.personsSuffix }})</span>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t.summaryFri }}</dt>
+                <dd>
+                  {{ saved.friday ? t.friYes : t.friNo }}
+                  <span *ngIf="saved.friday">({{ saved.fridayCount }} {{ t.personsSuffix }})</span>
+                </dd>
+              </div>
+              <div *ngIf="saved.arrival">
+                <dt>{{ t.summaryArrival }}</dt>
+                <dd>{{ saved.arrival }}</dd>
+              </div>
+              <div *ngIf="helpSummary(saved)">
+                <dt>{{ t.summaryHelp }}</dt>
+                <dd>{{ helpSummary(saved) }}</dd>
+              </div>
+              <div *ngIf="saved.note">
+                <dt>{{ t.summaryNote }}</dt>
+                <dd class="pre">{{ saved.note }}</dd>
+              </div>
+            </dl>
+
+            <button type="button" class="btn-party" (click)="edit()">
+              <i class="fa-solid fa-pen"></i> {{ t.edit }}
+            </button>
+            <p class="muted small">{{ t.editHint }}</p>
+
+            <div class="personal-link">
+              <label for="personal-link" class="small">{{ t.linkHint }}</label>
+              <div class="link-row">
+                <input id="personal-link" type="text" readonly [value]="personalLink" dir="ltr" />
+                <button type="button" class="btn-outline" (click)="copyLink()">
+                  {{ copied ? t.copied : t.copy }}
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <!-- Form -->
+        <form *ngSwitchCase="'form'" (ngSubmit)="submit()" novalidate>
+          <h2 class="card-title">{{ t.formTitle }}</h2>
+          <p class="muted small"><i class="fa-solid fa-lock"></i> {{ t.privacy }}</p>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="firstName">{{ t.firstName }} *</label>
+              <input
+                id="firstName"
+                name="firstName"
+                type="text"
+                autocomplete="given-name"
+                maxlength="60"
+                [(ngModel)]="model.firstName"
+                [class.invalid]="submitted && !model.firstName.trim()"
+              />
+            </div>
+            <div class="field">
+              <label for="lastName">{{ t.lastName }} *</label>
+              <input
+                id="lastName"
+                name="lastName"
+                type="text"
+                autocomplete="family-name"
+                maxlength="60"
+                [(ngModel)]="model.lastName"
+                [class.invalid]="submitted && !model.lastName.trim()"
+              />
+            </div>
+          </div>
+          <p *ngIf="submitted && nameMissing" class="error small">{{ t.errName }}</p>
+
+          <fieldset class="field">
+            <legend>{{ t.satQuestion }} *</legend>
+            <div class="choices">
+              <button
+                *ngFor="let c of comingOptions"
+                type="button"
+                class="choice"
+                [class.active]="model.saturday === c"
+                [attr.aria-pressed]="model.saturday === c"
+                (click)="setComing(c)"
+              >
+                {{ comingLabel(c) }}
+              </button>
+            </div>
+            <p *ngIf="submitted && comingMissing" class="error small">{{ t.errComing }}</p>
+          </fieldset>
+
+          <ng-container *ngIf="model.saturday === 'yes' || model.saturday === 'maybe'">
+            <div class="field">
+              <label>{{ t.people }}</label>
+              <div class="stepper" dir="ltr">
+                <button type="button" (click)="step('saturdayCount', -1)" aria-label="-">−</button>
+                <span>{{ model.saturdayCount }}</span>
+                <button type="button" (click)="step('saturdayCount', 1)" aria-label="+">+</button>
+              </div>
+            </div>
+          </ng-container>
+
+          <fieldset class="field">
+            <legend>{{ t.friQuestion }}</legend>
+            <div class="choices">
+              <button
+                type="button"
+                class="choice"
+                [class.active]="model.friday"
+                [attr.aria-pressed]="model.friday"
+                (click)="setFriday(true)"
+              >
+                {{ t.friYes }}
+              </button>
+              <button
+                type="button"
+                class="choice"
+                [class.active]="!model.friday"
+                [attr.aria-pressed]="!model.friday"
+                (click)="setFriday(false)"
+              >
+                {{ t.friNo }}
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="field" *ngIf="model.friday">
+            <label>{{ t.people }}</label>
+            <div class="stepper" dir="ltr">
+              <button type="button" (click)="step('fridayCount', -1)" aria-label="-">−</button>
+              <span>{{ model.fridayCount }}</span>
+              <button type="button" (click)="step('fridayCount', 1)" aria-label="+">+</button>
+            </div>
+          </div>
+
+          <ng-container *ngIf="model.saturday !== 'no' || model.friday">
+            <div class="field">
+              <label for="arrival">{{ t.arrival }}</label>
+              <input
+                id="arrival"
+                name="arrival"
+                type="text"
+                maxlength="200"
+                [placeholder]="t.arrivalHint"
+                [(ngModel)]="model.arrival"
+              />
+            </div>
+
+            <fieldset class="field">
+              <legend>{{ t.helpQuestion }} <span class="muted small">({{ t.helpHint }})</span></legend>
+              <div class="choices wrap">
+                <button
+                  *ngFor="let k of helpKeys"
+                  type="button"
+                  class="choice"
+                  [class.active]="model.help.includes(k)"
+                  [attr.aria-pressed]="model.help.includes(k)"
+                  (click)="toggleHelp(k)"
+                >
+                  {{ t.help[k] }}
+                </button>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="helpOther">{{ t.helpOther }}</label>
+              <input
+                id="helpOther"
+                name="helpOther"
+                type="text"
+                maxlength="500"
+                [placeholder]="t.helpOtherHint"
+                [(ngModel)]="model.helpOther"
+              />
+            </div>
+          </ng-container>
+
+          <div class="field">
+            <label for="note">{{ t.note }}</label>
+            <textarea id="note" name="note" rows="3" maxlength="1000" [(ngModel)]="model.note"></textarea>
+          </div>
+
+          <p *ngIf="saveError" class="error">{{ t.errSave }}</p>
+
+          <div class="actions">
+            <button type="submit" class="btn-party" [disabled]="saving">
+              <i class="fa-solid fa-paper-plane"></i>
+              {{ saving ? t.saving : isNew ? t.submit : t.update }}
+            </button>
+            <button *ngIf="!isNew" type="button" class="btn-outline" (click)="cancelEdit()">{{ t.cancel }}</button>
+          </div>
+        </form>
+      </ng-container>
+    </section>
+
+    <p class="signature">{{ t.footer }} ♡</p>
+  </div>
+</div>

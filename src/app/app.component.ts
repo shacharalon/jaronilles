@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 
 @Component({
@@ -7,4 +8,12 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'cookbook';
+
+  constructor(private location: Location) {}
+
+  /** Pages with their own full-screen look (no navbar, no container). */
+  get standalonePage(): boolean {
+    const path = this.location.path().toLowerCase();
+    return path.startsWith('/etti50') || path.startsWith('/ettisparty');
+  }
 }

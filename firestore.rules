@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// Security rules for the Firestore database of jaronilles.ch.
+// Not deployed by the GitHub workflow (it only deploys hosting):
+// paste this file into Firebase console > Firestore Database > Rules > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Etti's 50th birthday RSVPs (/etti50).
+    // Each guest's document id is a long random secret kept on their phone / in their
+    // personal link. Guests can read and edit only the document whose id they know;
+    // nobody but admins can list all answers.
+    match /etti50_rsvps/{id} {
+      allow get: if true;
+      allow list, delete: if isPartyAdmin();
+      allow create: if id.matches('[A-Za-z0-9]{20,40}')
+        && validRsvp(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if validRsvp(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // Admin list: one document per allowed Google e-mail address (document id = e-mail).
+    // Managed only in the Firebase console.
+    match /etti50_admins/{email} {
+      allow read, write: if false;
+    }
+
+    function isPartyAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/etti50_admins/$(request.auth.token.email));
+    }
+
+    function validRsvp(d) {
+      return d.keys().hasOnly(['firstName', 'lastName', 'saturday', 'saturdayCount', 'friday',
+                               'fridayCount', 'arrival', 'help', 'helpOther', 'note', 'lang',
+                               'createdAt', 'updatedAt'])
+        && d.firstName is string && d.firstName.size() > 0 && d.firstName.size() <= 60
+        && d.lastName is string && d.lastName.size() > 0 && d.lastName.size() <= 60
+        && d.saturday in ['yes', 'maybe', 'no']
+        && d.saturdayCount is int && d.saturdayCount >= 0 && d.saturdayCount <= 20
+        && d.friday is bool
+        && d.fridayCount is int && d.fridayCount >= 0 && d.fridayCount <= 20
+        && d.arrival is string && d.arrival.size() <= 200
+        && d.help is list && d.help.size() <= 10
+        && d.helpOther is string && d.helpOther.size() <= 500
+        && d.note is string && d.note.size() <= 1000
+        && d.lang in ['he', 'en', 'de']
+        && d.updatedAt == request.time;
+    }
+  }
+}
