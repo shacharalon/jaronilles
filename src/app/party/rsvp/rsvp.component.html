@@ -68,8 +68,7 @@
       </h2>
       <div class="memory-strip">
         <figure *ngFor="let p of photos; let i = index" class="polaroid memory" [class.tilt-l]="i % 2 === 0">
-          <img [src]="'assets/images/etti50/' + p + '.jpg'" [alt]="t.captions[i]" loading="lazy" />
-          <figcaption>{{ t.captions[i] }}</figcaption>
+          <img [src]="'assets/images/etti50/' + p + '.jpg'" [alt]="t.memoriesTitle" loading="lazy" />
         </figure>
       </div>
       <p class="muted small center swipe-hint">{{ t.memoriesHint }}</p>

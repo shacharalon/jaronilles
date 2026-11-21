@@ -14,7 +14,7 @@ export type HelpKey = 'salad' | 'main' | 'dessert' | 'drinks' | 'setup' | 'clean
 
 export const HELP_KEYS: HelpKey[] = ['salad', 'main', 'dessert', 'drinks', 'setup', 'cleanup'];
 
-/** Photo timeline, oldest first. Captions are in the texts (memories.captions, same order). */
+/** Photo timeline, oldest first. */
 export const MEMORY_PHOTOS = ['baby', 'tricycle', 'doll', 'schoolbag', 'crown', 'teen'];
 
 /** Party start, used for the countdown. */
@@ -44,7 +44,6 @@ const HE = {
   countdownToday: 'היום חוגגים! 🎉',
   memoriesTitle: '50 שנים של זיכרונות',
   memoriesHint: 'החליקו לצפייה ←',
-  captions: ['ההתחלה', 'הרכיבה הראשונה', 'עם הבובה האהובה', 'יוצאת לדרך', 'מלכה כבר אז 👑', 'ועוד מעט 50…'],
 
   formTitle: 'אישור הגעה',
   privacy: 'התשובה שלך נראית רק לך ולאתי. אין צורך בהרשמה.',
@@ -155,7 +154,6 @@ const EN: PartyTexts = {
   countdownToday: "Today's the day! 🎉",
   memoriesTitle: '50 years of memories',
   memoriesHint: 'Swipe to see more →',
-  captions: ['Where it all began', 'The first ride', 'With her favourite doll', 'Off she goes', 'A queen even then 👑', '…and soon 50'],
 
   formTitle: 'RSVP',
   privacy: 'Only you and Etti can see your answer. No registration needed.',
@@ -264,7 +262,6 @@ const DE: PartyTexts = {
   countdownToday: 'Heute wird gefeiert! 🎉',
   memoriesTitle: '50 Jahre Erinnerungen',
   memoriesHint: 'Wischen für mehr →',
-  captions: ['Wo alles begann', 'Die erste Fahrt', 'Mit der Lieblingspuppe', 'Auf geht’s', 'Schon damals eine Königin 👑', '…und bald 50'],
 
   formTitle: 'Zusage',
   privacy: 'Nur du und Etti sehen deine Antwort. Keine Registrierung nötig.',
