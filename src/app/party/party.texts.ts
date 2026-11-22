@@ -70,7 +70,7 @@ const HE = {
     cleanup: 'עזרה בסידור אחרי'
   } as Record<HelpKey, string>,
   helpOther: 'משהו אחר / פרטים',
-  helpOtherHint: 'למשל: עוגת גבינה, או "אני מגיע/ה מוקדם לעזור"',
+  helpOtherHint: 'למשל: בורקס, או "אני מגיע/ה מוקדם לעזור"',
   note: 'ברכה או הערה לאתי (לא חובה)',
   submit: 'שליחה',
   update: 'עדכון התשובה',
@@ -180,7 +180,7 @@ const EN: PartyTexts = {
     cleanup: 'Help tidying up afterwards'
   },
   helpOther: 'Something else / details',
-  helpOtherHint: 'e.g. a cheesecake, or "I\'ll come early to help"',
+  helpOtherHint: 'e.g. bourekas, or "I\'ll come early to help"',
   note: 'A note or greeting for Etti (optional)',
   submit: 'Send',
   update: 'Update my answer',
@@ -288,7 +288,7 @@ const DE: PartyTexts = {
     cleanup: 'Hilfe beim Aufräumen danach'
   },
   helpOther: 'Etwas anderes / Details',
-  helpOtherHint: 'z. B. ein Käsekuchen, oder «Ich komme früher zum Helfen»',
+  helpOtherHint: 'z. B. Burekas, oder «Ich komme früher zum Helfen»',
   note: 'Ein Gruss oder eine Nachricht an Etti (optional)',
   submit: 'Senden',
   update: 'Antwort aktualisieren',
