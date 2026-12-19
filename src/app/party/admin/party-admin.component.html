@@ -37,6 +37,9 @@
       <p *ngIf="loading" class="muted center">{{ t.loading }}</p>
       <p *ngIf="noAccess" class="error center">{{ a.noAccess }}</p>
       <p *ngIf="loadError" class="error center">{{ a.loadError }}</p>
+      <p *ngIf="savedName && !loading" class="saved-note center">
+        <i class="fa-solid fa-check"></i> {{ a.editSaved }}: {{ savedName }}
+      </p>
 
       <ng-container *ngIf="!loading && !noAccess && !loadError">
         <section class="stats">
@@ -89,6 +92,7 @@
                   <th>{{ a.help }}</th>
                   <th>{{ a.note }}</th>
                   <th>{{ a.updated }}</th>
+                  <th><span class="visually-hidden">{{ a.edit }}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -102,6 +106,11 @@
                   <td>{{ helpText(r) }}</td>
                   <td class="pre">{{ r.note }}</td>
                   <td class="nowrap muted small">{{ r.updatedAt | date: 'dd.MM. HH:mm' }}</td>
+                  <td>
+                    <button type="button" class="icon-btn" (click)="startEdit(r)" [title]="a.edit" [attr.aria-label]="a.edit + ': ' + name(r)">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -109,5 +118,108 @@
         </section>
       </ng-container>
     </ng-container>
+  </div>
+
+  <!-- Correcting one answer (admin only) -->
+  <div *ngIf="editing && draft" class="edit-overlay" (click)="cancelEdit()">
+    <form class="rsvp-card edit-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="saveEdit()" novalidate>
+      <h2 class="card-title">{{ a.editTitle }}: {{ name(editing) }}</h2>
+      <p class="muted small">{{ a.editHint }}</p>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="ed-first">{{ t.firstName }} *</label>
+          <input id="ed-first" name="firstName" type="text" maxlength="60" [(ngModel)]="draft.firstName"
+                 [class.invalid]="editError === 'name' && !draft.firstName.trim()" />
+        </div>
+        <div class="field">
+          <label for="ed-last">{{ t.lastName }} *</label>
+          <input id="ed-last" name="lastName" type="text" maxlength="60" [(ngModel)]="draft.lastName"
+                 [class.invalid]="editError === 'name' && !draft.lastName.trim()" />
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>{{ a.sat }}</legend>
+        <div class="choices">
+          <button *ngFor="let c of comingOptions" type="button" class="choice"
+                  [class.active]="draft.saturday === c" (click)="setComing(c)">
+            {{ c === 'yes' ? t.yes : c === 'maybe' ? t.maybe : t.no }}
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="field" *ngIf="draft.saturday !== 'no'">
+        <label>{{ a.sat }} ({{ a.persons }})</label>
+        <div class="stepper" dir="ltr">
+          <button type="button" (click)="step('saturdayCount', -1)" aria-label="-">−</button>
+          <span>{{ draft.saturdayCount }}</span>
+          <button type="button" (click)="step('saturdayCount', 1)" aria-label="+">+</button>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>{{ a.fri }}</legend>
+        <div class="choices">
+          <button type="button" class="choice" [class.active]="draft.friday" (click)="setFriday(true)">{{ t.friYes }}</button>
+          <button type="button" class="choice" [class.active]="!draft.friday" (click)="setFriday(false)">{{ t.friNo }}</button>
+        </div>
+      </fieldset>
+
+      <div class="field" *ngIf="draft.friday">
+        <label>{{ a.fri }} ({{ a.persons }})</label>
+        <div class="stepper" dir="ltr">
+          <button type="button" (click)="step('fridayCount', -1)" aria-label="-">−</button>
+          <span>{{ draft.fridayCount }}</span>
+          <button type="button" (click)="step('fridayCount', 1)" aria-label="+">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ed-arrival">{{ a.arrival }}</label>
+        <input id="ed-arrival" name="arrival" type="text" maxlength="200" [(ngModel)]="draft.arrival" />
+      </div>
+
+      <fieldset class="field">
+        <legend>{{ a.help }}</legend>
+        <div class="choices wrap">
+          <button *ngFor="let k of helpKeys" type="button" class="choice"
+                  [class.active]="draft.help.includes(k)" (click)="toggleHelp(k)">
+            {{ t.help[k] }}
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="ed-other">{{ t.helpOther }}</label>
+        <input id="ed-other" name="helpOther" type="text" maxlength="500" [(ngModel)]="draft.helpOther" />
+      </div>
+
+      <div class="field">
+        <label for="ed-note">{{ a.note }}</label>
+        <textarea id="ed-note" name="note" rows="3" maxlength="1000" [(ngModel)]="draft.note"></textarea>
+      </div>
+
+      <p class="changes small">
+        <ng-container *ngIf="changedFields.length; else noChanges">
+          <strong>{{ a.editChanges }}:</strong> {{ changedLabels }}
+        </ng-container>
+        <ng-template #noChanges><span class="muted">{{ a.editNoChanges }}</span></ng-template>
+      </p>
+
+      <p *ngIf="editError === 'name'" class="error small">{{ t.errName }}</p>
+      <p *ngIf="editError === 'save'" class="error small">{{ t.errSave }}</p>
+      <p *ngIf="editError === 'conflict'" class="error small">
+        {{ a.editConflict }}
+        <button type="button" class="link-btn" (click)="reloadEdited()">{{ a.editReload }}</button>
+      </p>
+
+      <div class="actions">
+        <button type="submit" class="btn-party" [disabled]="editSaving || !changedFields.length || editError === 'conflict'">
+          <i class="fa-solid fa-floppy-disk"></i> {{ editSaving ? t.saving : a.editSave }}
+        </button>
+        <button type="button" class="btn-outline" (click)="cancelEdit()">{{ t.cancel }}</button>
+      </div>
+    </form>
   </div>
 </div>

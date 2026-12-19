@@ -124,7 +124,16 @@ const HE = {
     help: 'עזרה / מביאים',
     note: 'ברכה',
     updated: 'עודכן',
-    empty: 'עדיין אין תשובות.'
+    empty: 'עדיין אין תשובות.',
+    edit: 'עריכה',
+    editTitle: 'תיקון תשובה',
+    editHint: 'רק השדות ששינית יישמרו. כל השאר נשאר בדיוק כמו שהאורח מילא.',
+    editChanges: 'ישתנה',
+    editNoChanges: 'עדיין לא שינית כלום.',
+    editSave: 'שמירת השינויים',
+    editSaved: 'נשמר',
+    editConflict: 'האורח עדכן את התשובה בינתיים. טענו מחדש כדי לא לדרוס את מה שהוא כתב.',
+    editReload: 'לטעון מחדש'
   }
 };
 
@@ -234,7 +243,16 @@ const EN: PartyTexts = {
     help: 'Helping / bringing',
     note: 'Greeting',
     updated: 'Updated',
-    empty: 'No replies yet.'
+    empty: 'No replies yet.',
+    edit: 'Edit',
+    editTitle: 'Correct answer',
+    editHint: 'Only the fields you change are saved. Everything else stays exactly as the guest entered it.',
+    editChanges: 'Will change',
+    editNoChanges: "You haven't changed anything yet.",
+    editSave: 'Save changes',
+    editSaved: 'Saved',
+    editConflict: 'The guest changed this answer in the meantime. Reload it so you don\'t overwrite what they wrote.',
+    editReload: 'Reload'
   }
 };
 
@@ -342,7 +360,16 @@ const DE: PartyTexts = {
     help: 'Hilfe / Mitbringen',
     note: 'Gruss',
     updated: 'Aktualisiert',
-    empty: 'Noch keine Antworten.'
+    empty: 'Noch keine Antworten.',
+    edit: 'Bearbeiten',
+    editTitle: 'Antwort korrigieren',
+    editHint: 'Nur die Felder, die du änderst, werden gespeichert. Alles andere bleibt genau so, wie der Gast es eingegeben hat.',
+    editChanges: 'Wird geändert',
+    editNoChanges: 'Du hast noch nichts geändert.',
+    editSave: 'Änderungen speichern',
+    editSaved: 'Gespeichert',
+    editConflict: 'Der Gast hat die Antwort inzwischen geändert. Bitte neu laden, damit nichts überschrieben wird.',
+    editReload: 'Neu laden'
   }
 };
 

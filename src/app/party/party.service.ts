@@ -8,6 +8,7 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  runTransaction,
   serverTimestamp,
   setDoc
 } from 'firebase/firestore';
@@ -148,6 +149,25 @@ export class PartyService {
         id: d.id,
         updatedAt: updated instanceof Timestamp ? updated.toDate() : null
       };
+    });
+  }
+
+  /**
+   * Admin correction of one answer: writes only the given fields (plus updatedAt), so
+   * everything else in the document stays exactly as the guest left it.
+   * Returns 'conflict' without writing if the guest changed the answer after `loadedAt`.
+   */
+  async adminUpdate(id: string, loadedAt: Date | null, changes: Record<string, unknown>): Promise<'ok' | 'conflict'> {
+    const ref = doc(this.db, RSVP_COLLECTION, id);
+    return runTransaction<'ok' | 'conflict'>(this.db, async tx => {
+      const snap = await tx.get(ref);
+      const current = snap.data()?.['updatedAt'];
+      const currentMs = current instanceof Timestamp ? current.toMillis() : null;
+      if (!snap.exists() || currentMs !== (loadedAt ? loadedAt.getTime() : null)) {
+        return 'conflict';
+      }
+      tx.update(ref, { ...changes, updatedAt: serverTimestamp() });
+      return 'ok';
     });
   }
 

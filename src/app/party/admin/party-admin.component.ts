@@ -1,7 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { User } from 'firebase/auth';
-import { PartyService, RsvpRecord } from '../party.service';
+import { Coming, PartyService, RsvpData, RsvpRecord } from '../party.service';
 import { HELP_KEYS, HelpKey, PARTY_LANGS, PARTY_TEXTS, PartyLang, PartyTexts } from '../party.texts';
+
+type EditableField = Exclude<keyof RsvpData, 'lang'>;
+
+const EDITABLE_FIELDS: EditableField[] = [
+  'firstName', 'lastName', 'saturday', 'saturdayCount', 'friday', 'fridayCount', 'arrival', 'help', 'helpOther', 'note'
+];
 
 interface HelpGroup {
   key: HelpKey | 'other';
@@ -15,6 +21,8 @@ interface HelpGroup {
 })
 export class PartyAdminComponent implements OnInit, OnDestroy {
   readonly langs = PARTY_LANGS;
+  readonly helpKeys = HELP_KEYS;
+  readonly comingOptions: Coming[] = ['yes', 'maybe', 'no'];
 
   lang: PartyLang;
   user: User | null = null;
@@ -26,6 +34,13 @@ export class PartyAdminComponent implements OnInit, OnDestroy {
   rows: RsvpRecord[] = [];
   totals = { replies: 0, satYes: 0, satMaybe: 0, satNo: 0, friday: 0 };
   helpGroups: HelpGroup[] = [];
+
+  /** The answer being corrected, and the working copy shown in the edit form. */
+  editing: RsvpRecord | null = null;
+  draft: RsvpData | null = null;
+  editSaving = false;
+  editError: '' | 'save' | 'conflict' | 'name' = '';
+  savedName = '';
 
   private unsubscribe?: () => void;
 
@@ -98,6 +113,146 @@ export class PartyAdminComponent implements OnInit, OnDestroy {
     } finally {
       this.loading = false;
     }
+  }
+
+  // ---- correcting an answer -----------------------------------------------
+
+  startEdit(r: RsvpRecord) {
+    this.editing = r;
+    this.draft = { ...r, help: [...r.help] };
+    if (this.draft.saturday !== 'no' && this.draft.saturdayCount < 1) {
+      this.draft.saturdayCount = 1;
+    }
+    if (this.draft.fridayCount < 1) {
+      this.draft.fridayCount = 1;
+    }
+    this.editError = '';
+    this.savedName = '';
+  }
+
+  cancelEdit() {
+    this.editing = null;
+    this.draft = null;
+    this.editError = '';
+  }
+
+  setComing(value: Coming) {
+    if (!this.draft) return;
+    this.draft.saturday = value;
+    if (value !== 'no' && this.draft.saturdayCount < 1) {
+      this.draft.saturdayCount = 1;
+    }
+  }
+
+  setFriday(value: boolean) {
+    if (!this.draft) return;
+    this.draft.friday = value;
+    if (value && this.draft.fridayCount < 1) {
+      this.draft.fridayCount = Math.max(1, this.draft.saturdayCount);
+    }
+  }
+
+  step(field: 'saturdayCount' | 'fridayCount', delta: number) {
+    if (!this.draft) return;
+    this.draft[field] = Math.min(20, Math.max(1, this.draft[field] + delta));
+  }
+
+  toggleHelp(key: HelpKey) {
+    if (!this.draft) return;
+    const help = this.draft.help;
+    this.draft.help = help.includes(key) ? help.filter(k => k !== key) : [...help, key];
+  }
+
+  /** Fields whose value differs from what the guest saved. Only these are written. */
+  get changedFields(): EditableField[] {
+    if (!this.editing || !this.draft) return [];
+    const before = this.normalize(this.editing);
+    const after = this.normalize(this.draft);
+    return EDITABLE_FIELDS.filter(f => JSON.stringify(before[f]) !== JSON.stringify(after[f]));
+  }
+
+  fieldLabel(f: EditableField): string {
+    const labels: Record<EditableField, string> = {
+      firstName: this.t.firstName,
+      lastName: this.t.lastName,
+      saturday: this.a.sat,
+      saturdayCount: `${this.a.sat} (${this.a.persons})`,
+      friday: this.a.fri,
+      fridayCount: `${this.a.fri} (${this.a.persons})`,
+      arrival: this.a.arrival,
+      help: this.a.help,
+      helpOther: this.t.helpOther,
+      note: this.a.note
+    };
+    return labels[f];
+  }
+
+  get changedLabels(): string {
+    return this.changedFields.map(f => this.fieldLabel(f)).join(', ');
+  }
+
+  async saveEdit() {
+    if (!this.editing || !this.draft || this.editSaving) return;
+    const after = this.normalize(this.draft);
+    if (!after.firstName || !after.lastName) {
+      this.editError = 'name';
+      return;
+    }
+    const fields = this.changedFields;
+    if (!fields.length) {
+      this.cancelEdit();
+      return;
+    }
+    const changes: Record<string, unknown> = {};
+    for (const f of fields) {
+      changes[f] = after[f];
+    }
+
+    this.editSaving = true;
+    this.editError = '';
+    try {
+      const result = await this.party.adminUpdate(this.editing.id, this.editing.updatedAt, changes);
+      if (result === 'conflict') {
+        this.editError = 'conflict';
+        return;
+      }
+      this.savedName = `${after.firstName} ${after.lastName}`;
+      this.editing = null;
+      this.draft = null;
+      await this.refresh();
+    } catch {
+      this.editError = 'save';
+    } finally {
+      this.editSaving = false;
+    }
+  }
+
+  /** Reload the list and reopen the same answer with the guest's latest data. */
+  async reloadEdited() {
+    const id = this.editing?.id;
+    this.cancelEdit();
+    await this.refresh();
+    const fresh = this.rows.find(r => r.id === id);
+    if (fresh) {
+      this.startEdit(fresh);
+    }
+  }
+
+  /** Same clean-up the guest form does before saving. */
+  private normalize(d: RsvpData): Record<EditableField, unknown> {
+    const help = this.helpKeys.filter(k => d.help.includes(k));
+    return {
+      firstName: d.firstName.trim().slice(0, 60),
+      lastName: d.lastName.trim().slice(0, 60),
+      saturday: d.saturday,
+      saturdayCount: d.saturday === 'no' ? 0 : Math.round(d.saturdayCount),
+      friday: d.friday,
+      fridayCount: d.friday ? Math.round(d.fridayCount) : 0,
+      arrival: d.arrival.trim().slice(0, 200),
+      help,
+      helpOther: d.helpOther.trim().slice(0, 500),
+      note: d.note.trim().slice(0, 1000)
+    };
   }
 
   name(r: RsvpRecord): string {
