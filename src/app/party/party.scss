@@ -741,6 +741,22 @@ $error: #b3261e;
   &:hover {
     border-color: $burgundy;
   }
+
+  & + & {
+    margin-inline-start: 0.35rem;
+  }
+
+  &.danger {
+    color: $error;
+
+    &:hover {
+      border-color: $error;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
 }
 
 .saved-note {

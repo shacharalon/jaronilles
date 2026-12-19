@@ -4,6 +4,7 @@ import {
   Firestore,
   Timestamp,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -169,6 +170,11 @@ export class PartyService {
       tx.update(ref, { ...changes, updatedAt: serverTimestamp() });
       return 'ok';
     });
+  }
+
+  /** Admin only (see firestore.rules): removes one answer for good. */
+  async adminDelete(id: string): Promise<void> {
+    await deleteDoc(doc(this.db, RSVP_COLLECTION, id));
   }
 
   private toData(raw: Record<string, unknown>): RsvpData {

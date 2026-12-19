@@ -41,6 +41,9 @@ export class PartyAdminComponent implements OnInit, OnDestroy {
   editSaving = false;
   editError: '' | 'save' | 'conflict' | 'name' = '';
   savedName = '';
+  deletedName = '';
+  deleteError = false;
+  deletingId = '';
 
   private unsubscribe?: () => void;
 
@@ -117,7 +120,31 @@ export class PartyAdminComponent implements OnInit, OnDestroy {
 
   // ---- correcting an answer -----------------------------------------------
 
+  async remove(r: RsvpRecord) {
+    if (this.deletingId || !confirm(`${this.a.deleteConfirm}\n\n${this.name(r)}`)) {
+      return;
+    }
+    this.deletingId = r.id;
+    this.deleteError = false;
+    this.savedName = '';
+    this.deletedName = '';
+    try {
+      await this.party.adminDelete(r.id);
+      if (this.editing?.id === r.id) {
+        this.cancelEdit();
+      }
+      this.deletedName = this.name(r);
+      await this.refresh();
+    } catch {
+      this.deleteError = true;
+    } finally {
+      this.deletingId = '';
+    }
+  }
+
   startEdit(r: RsvpRecord) {
+    this.deletedName = '';
+    this.deleteError = false;
     this.editing = r;
     this.draft = { ...r, help: [...r.help] };
     if (this.draft.saturday !== 'no' && this.draft.saturdayCount < 1) {

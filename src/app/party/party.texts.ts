@@ -133,7 +133,11 @@ const HE = {
     editSave: 'שמירת השינויים',
     editSaved: 'נשמר',
     editConflict: 'האורח עדכן את התשובה בינתיים. טענו מחדש כדי לא לדרוס את מה שהוא כתב.',
-    editReload: 'לטעון מחדש'
+    editReload: 'לטעון מחדש',
+    delete: 'מחיקה',
+    deleteConfirm: 'למחוק את התשובה הזו לצמיתות? אי אפשר לבטל את זה.',
+    deleted: 'נמחק',
+    deleteError: 'המחיקה נכשלה. נסו שוב.'
   }
 };
 
@@ -252,7 +256,11 @@ const EN: PartyTexts = {
     editSave: 'Save changes',
     editSaved: 'Saved',
     editConflict: 'The guest changed this answer in the meantime. Reload it so you don\'t overwrite what they wrote.',
-    editReload: 'Reload'
+    editReload: 'Reload',
+    delete: 'Delete',
+    deleteConfirm: 'Delete this answer for good? This cannot be undone.',
+    deleted: 'Deleted',
+    deleteError: 'Deleting failed. Please try again.'
   }
 };
 
@@ -369,7 +377,11 @@ const DE: PartyTexts = {
     editSave: 'Änderungen speichern',
     editSaved: 'Gespeichert',
     editConflict: 'Der Gast hat die Antwort inzwischen geändert. Bitte neu laden, damit nichts überschrieben wird.',
-    editReload: 'Neu laden'
+    editReload: 'Neu laden',
+    delete: 'Löschen',
+    deleteConfirm: 'Diese Antwort endgültig löschen? Das kann nicht rückgängig gemacht werden.',
+    deleted: 'Gelöscht',
+    deleteError: 'Löschen fehlgeschlagen. Bitte nochmals versuchen.'
   }
 };
 

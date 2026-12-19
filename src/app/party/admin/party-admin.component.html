@@ -40,6 +40,10 @@
       <p *ngIf="savedName && !loading" class="saved-note center">
         <i class="fa-solid fa-check"></i> {{ a.editSaved }}: {{ savedName }}
       </p>
+      <p *ngIf="deletedName && !loading" class="saved-note center">
+        <i class="fa-solid fa-trash-can"></i> {{ a.deleted }}: {{ deletedName }}
+      </p>
+      <p *ngIf="deleteError" class="error center">{{ a.deleteError }}</p>
 
       <ng-container *ngIf="!loading && !noAccess && !loadError">
         <section class="stats">
@@ -106,9 +110,13 @@
                   <td>{{ helpText(r) }}</td>
                   <td class="pre">{{ r.note }}</td>
                   <td class="nowrap muted small">{{ r.updatedAt | date: 'dd.MM. HH:mm' }}</td>
-                  <td>
+                  <td class="nowrap">
                     <button type="button" class="icon-btn" (click)="startEdit(r)" [title]="a.edit" [attr.aria-label]="a.edit + ': ' + name(r)">
                       <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button type="button" class="icon-btn danger" (click)="remove(r)" [disabled]="!!deletingId"
+                            [title]="a.delete" [attr.aria-label]="a.delete + ': ' + name(r)">
+                      <i class="fa-solid fa-trash-can"></i>
                     </button>
                   </td>
                 </tr>
